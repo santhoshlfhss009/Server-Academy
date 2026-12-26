@@ -1,0 +1,18 @@
+name: Keep API awake (backup pinger)
+# Primary pinger should be UptimeRobot (see README). This is a second one.
+# GitHub disables scheduled workflows in public repos after 60 days without repo activity;
+# a commit (or re-enabling it in the Actions tab) restarts it.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping API health endpoint
+        env:
+          API_URL: ${{ vars.VITE_API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then echo "VITE_API_URL variable not set"; exit 0; fi
+          curl -fsS --max-time 90 --retry 2 "$API_URL/api/health"
